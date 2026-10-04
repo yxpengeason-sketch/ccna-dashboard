@@ -1074,7 +1074,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
         <div className="lg:col-span-2 space-y-5">
           {/* Card 1: Question Count */}
           <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
-            <label className="text-sm font-semibold text-slate-200 block mb-3">
+            <label className="text-sm font-semibold text-slate-200 block mb-3 select-none">
               1. 抽題數量 (Question Count)
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -1087,19 +1087,21 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
                 <button
                   key={item.count}
                   onClick={() => setQuestionCount(item.count)}
-                  className={`rounded-xl border p-3 text-left transition-all cursor-pointer ${
+                  className={`rounded-xl border p-3 text-left transition-all cursor-pointer select-none ${
                     questionCount === item.count
-                      ? 'border-sky-500 bg-sky-500/15 text-white ring-1 ring-sky-500/50'
-                      : 'border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                      ? 'border-sky-500 bg-sky-500/15 ring-1 ring-sky-500/50'
+                      : 'border-slate-800 bg-slate-950/60 hover:border-slate-700'
                   }`}
                 >
-                  <div className="font-mono text-base font-bold">{item.label}</div>
+                  <div className={`font-mono text-base font-bold ${questionCount === item.count ? 'text-sky-300' : 'text-slate-200'}`}>
+                    {item.label}
+                  </div>
                   <div className="text-[11px] text-slate-400 mt-0.5">{item.desc}</div>
                 </button>
               ))}
             </div>
 
-            <div className="mt-3 flex items-center justify-between text-xs text-slate-400">
+            <div className="mt-3 flex items-center justify-between text-xs text-slate-400 select-none">
               <span>自訂題數：</span>
               <div className="flex items-center gap-3">
                 <input
@@ -1120,19 +1122,19 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
 
           {/* Card 2: Drawing Strategy */}
           <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
-            <label className="text-sm font-semibold text-slate-200 block mb-3">
+            <label className="text-sm font-semibold text-slate-200 block mb-3 select-none">
               2. 抽題策略 (Drawing Strategy)
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 onClick={() => setStrategy('weighted')}
-                className={`rounded-xl border p-3.5 text-left transition-all cursor-pointer ${
+                className={`rounded-xl border p-3.5 text-left transition-all cursor-pointer select-none ${
                   strategy === 'weighted'
-                    ? 'border-sky-500 bg-sky-500/15 text-white ring-1 ring-sky-500/50'
-                    : 'border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                    ? 'border-sky-500 bg-sky-500/15 ring-1 ring-sky-500/50'
+                    : 'border-slate-800 bg-slate-950/60 hover:border-slate-700'
                 }`}
               >
-                <div className="flex items-center gap-2 font-semibold text-sm">
+                <div className={`flex items-center gap-2 font-semibold text-sm ${strategy === 'weighted' ? 'text-sky-300' : 'text-slate-200'}`}>
                   <span>⚖️ 官方考綱權重加權抽題</span>
                 </div>
                 <div className="text-xs text-slate-400 mt-1.5 leading-relaxed">
@@ -1142,13 +1144,13 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
 
               <button
                 onClick={() => setStrategy('uniform')}
-                className={`rounded-xl border p-3.5 text-left transition-all cursor-pointer ${
+                className={`rounded-xl border p-3.5 text-left transition-all cursor-pointer select-none ${
                   strategy === 'uniform'
-                    ? 'border-sky-500 bg-sky-500/15 text-white ring-1 ring-sky-500/50'
-                    : 'border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                    ? 'border-sky-500 bg-sky-500/15 ring-1 ring-sky-500/50'
+                    : 'border-slate-800 bg-slate-950/60 hover:border-slate-700'
                 }`}
               >
-                <div className="flex items-center gap-2 font-semibold text-sm">
+                <div className={`flex items-center gap-2 font-semibold text-sm ${strategy === 'uniform' ? 'text-sky-300' : 'text-slate-200'}`}>
                   <span>🎲 全題庫無偏隨機洗牌</span>
                 </div>
                 <div className="text-xs text-slate-400 mt-1.5 leading-relaxed">
@@ -1158,13 +1160,13 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
 
               <button
                 onClick={() => setStrategy('weakness')}
-                className={`rounded-xl border p-3.5 text-left transition-all cursor-pointer ${
+                className={`rounded-xl border p-3.5 text-left transition-all cursor-pointer select-none ${
                   strategy === 'weakness'
-                    ? 'border-rose-500 bg-rose-500/15 text-white ring-1 ring-rose-500/50'
-                    : 'border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                    ? 'border-rose-500 bg-rose-500/15 ring-1 ring-rose-500/50'
+                    : 'border-slate-800 bg-slate-950/60 hover:border-slate-700'
                 }`}
               >
-                <div className="flex items-center gap-2 font-semibold text-sm">
+                <div className={`flex items-center gap-2 font-semibold text-sm ${strategy === 'weakness' ? 'text-rose-300' : 'text-slate-200'}`}>
                   <span>🚨 錯題弱點優先衝刺</span>
                   {unresolvedWrongCount > 0 && (
                     <span className="text-[11px] font-bold text-rose-400 bg-rose-500/20 px-1.5 py-0.2 rounded">
@@ -1179,13 +1181,13 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
 
               <button
                 onClick={() => setStrategy('module')}
-                className={`rounded-xl border p-3.5 text-left transition-all cursor-pointer ${
+                className={`rounded-xl border p-3.5 text-left transition-all cursor-pointer select-none ${
                   strategy === 'module'
-                    ? 'border-sky-500 bg-sky-500/15 text-white ring-1 ring-sky-500/50'
-                    : 'border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                    ? 'border-sky-500 bg-sky-500/15 ring-1 ring-sky-500/50'
+                    : 'border-slate-800 bg-slate-950/60 hover:border-slate-700'
                 }`}
               >
-                <div className="flex items-center gap-2 font-semibold text-sm">
+                <div className={`flex items-center gap-2 font-semibold text-sm ${strategy === 'module' ? 'text-sky-300' : 'text-slate-200'}`}>
                   <span>🎯 指定模組單元抽題</span>
                 </div>
                 <div className="text-xs text-slate-400 mt-1.5 leading-relaxed">
@@ -1197,7 +1199,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
             {/* Sub-selection for module strategy */}
             {strategy === 'module' && (
               <div className="mt-4 pt-4 border-t border-slate-800/80">
-                <label className="text-xs font-semibold text-slate-300 block mb-2">
+                <label className="text-xs font-semibold text-slate-300 block mb-2 select-none">
                   選擇目標模組：
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1205,9 +1207,9 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
                     <button
                       key={m.id}
                       onClick={() => setSelectedModule(m.id)}
-                      className={`px-3 py-2 rounded-lg text-xs font-medium text-left border transition-all cursor-pointer ${
+                      className={`px-3 py-2 rounded-lg text-xs font-medium text-left border transition-all cursor-pointer select-none ${
                         selectedModule === m.id
-                          ? 'border-sky-500 bg-sky-500/20 text-sky-200'
+                          ? 'border-sky-500 bg-sky-500/20 text-sky-300 font-semibold'
                           : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200'
                       }`}
                     >
@@ -1221,19 +1223,21 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
 
           {/* Card 3: Exam Style & Timer */}
           <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
-            <label className="text-sm font-semibold text-slate-200 block mb-3">
+            <label className="text-sm font-semibold text-slate-200 block mb-3 select-none">
               3. 考試環境與模式 (Exam Environment)
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 onClick={() => setExamStyle('simulation')}
-                className={`rounded-xl border p-3.5 text-left transition-all cursor-pointer ${
+                className={`rounded-xl border p-3.5 text-left transition-all cursor-pointer select-none ${
                   examStyle === 'simulation'
-                    ? 'border-sky-500 bg-sky-500/15 text-white ring-1 ring-sky-500/50'
-                    : 'border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                    ? 'border-sky-500 bg-sky-500/15 ring-1 ring-sky-500/50'
+                    : 'border-slate-800 bg-slate-950/60 hover:border-slate-700'
                 }`}
               >
-                <div className="font-semibold text-sm">⏱️ 全真考場模式 (Strict Simulation)</div>
+                <div className={`font-semibold text-sm ${examStyle === 'simulation' ? 'text-sky-300' : 'text-slate-200'}`}>
+                  ⏱️ 全真考場模式 (Strict Simulation)
+                </div>
                 <div className="text-xs text-slate-400 mt-1 leading-relaxed">
                   全程不洩漏答案或詳解，支援標記複查、任意題目跳轉、考後統一結算 1000 分成績單。
                 </div>
@@ -1241,13 +1245,15 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
 
               <button
                 onClick={() => setExamStyle('practice')}
-                className={`rounded-xl border p-3.5 text-left transition-all cursor-pointer ${
+                className={`rounded-xl border p-3.5 text-left transition-all cursor-pointer select-none ${
                   examStyle === 'practice'
-                    ? 'border-sky-500 bg-sky-500/15 text-white ring-1 ring-sky-500/50'
-                    : 'border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                    ? 'border-sky-500 bg-sky-500/15 ring-1 ring-sky-500/50'
+                    : 'border-slate-800 bg-slate-950/60 hover:border-slate-700'
                 }`}
               >
-                <div className="font-semibold text-sm">⚡ 即時解析練習模式 (Practice Mode)</div>
+                <div className={`font-semibold text-sm ${examStyle === 'practice' ? 'text-sky-300' : 'text-slate-200'}`}>
+                  ⚡ 即時解析練習模式 (Practice Mode)
+                </div>
                 <div className="text-xs text-slate-400 mt-1 leading-relaxed">
                   每題點選後立即公佈正確答案與官方考綱解析，答錯即時納入錯題本，適合每日刷題。
                 </div>
@@ -1257,7 +1263,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
             {/* Timer Toggle */}
             <div className="mt-4 pt-4 border-t border-slate-800/80 flex items-center justify-between">
               <div>
-                <div className="text-xs font-semibold text-slate-200">倒數計時器 (Timer)</div>
+                <div className="text-xs font-semibold text-slate-200 select-none">倒數計時器 (Timer)</div>
                 <div className="text-[11px] text-slate-400">
                   {timed
                     ? `已啟用：限時 ${timeLimitMinutes} 分鐘（平均每題 ${(timeLimitMinutes / questionCount).toFixed(1)} 分鐘）`
@@ -1268,10 +1274,10 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setTimed(!timed)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer select-none ${
                     timed
                       ? 'bg-sky-500/20 border-sky-500/40 text-sky-300'
-                      : 'bg-slate-950 border-slate-800 text-slate-500'
+                      : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
                   }`}
                 >
                   {timed ? '計時開啟' : '無限制時間'}
@@ -1284,7 +1290,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
         {/* Right Column: Launch Summary & Official Specs */}
         <div className="space-y-5">
           <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-5 shadow-lg">
-            <h3 className="text-sm font-bold text-slate-100 mb-3 flex items-center gap-2">
+            <h3 className="text-sm font-bold text-slate-100 mb-3 flex items-center gap-2 select-none">
               <Award className="h-4 w-4 text-sky-400" />
               <span>測驗規格預覽</span>
             </h3>
@@ -1306,7 +1312,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
                     ? '全題庫均勻隨機'
                     : strategy === 'weakness'
                     ? '錯題弱點優先'
-                    : `指定 Module ${selectedModule}`}
+                    : `指定模組：${MODULE_META.find(m => m.id === selectedModule)?.name || `Module ${selectedModule}`}`}
                 </span>
               </div>
 

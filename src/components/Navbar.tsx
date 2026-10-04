@@ -10,8 +10,11 @@ import {
   AlertTriangle,
   BarChart3,
   Calculator,
-  ShieldCheck
+  ShieldCheck,
+  Sun,
+  Moon
 } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 
 export type ActiveTab =
   | 'exam'
@@ -33,6 +36,8 @@ interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, unresolvedCount }) => {
+  const { theme, toggleTheme } = useTheme();
+
   const navItems = [
     { id: 'schedule' as ActiveTab, label: '30天配速', icon: Calendar },
     { id: 'takeaways' as ActiveTab, label: '翻卡記憶', icon: Sparkles },
@@ -60,8 +65,29 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, unresol
           </span>
         </div>
 
-        {/* Action Button */}
+        {/* Action Button & Theme Switch */}
         <div className="flex items-center gap-2 flex-shrink-0">
+          {/* One-Click Theme Switcher */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? '切換為亮色主題' : '切換為深色主題'}
+            title={theme === 'dark' ? '切換為亮色模式 (Light Mode)' : '切換為深色模式 (Dark Mode)'}
+            className="flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900/90 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-white hover:bg-slate-800 hover:border-slate-600 transition-all cursor-pointer shadow-sm select-none"
+          >
+            {theme === 'dark' ? (
+              <>
+                <Sun className="h-4 w-4 text-amber-400" />
+                <span className="hidden xs:inline sm:inline">亮色模式</span>
+              </>
+            ) : (
+              <>
+                <Moon className="h-4 w-4 text-sky-500" />
+                <span className="hidden xs:inline sm:inline">深色模式</span>
+              </>
+            )}
+          </button>
+
           {activeTab !== 'exam' && (
             <button
               onClick={() => setActiveTab('exam')}

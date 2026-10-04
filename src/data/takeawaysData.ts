@@ -252,7 +252,7 @@ export const TAKEAWAYS_DATA: ModuleFlashCards[] = [
       },
       {
         question: 'Stateful Firewall 特性？',
-        answer: '維護連線狀態表、自動允許回程流量；Router ACL 是無狀態過濾需手動放行雙向'
+        answer: '維護連線狀態表、自動允許回程流量；<br> Router ACL 是無狀態過濾需手動放行雙向'
       },
       {
         question: '對稱 vs 非對稱加密？',
@@ -282,39 +282,39 @@ export const TAKEAWAYS_DATA: ModuleFlashCards[] = [
       },
       {
         question: '三平面分工？',
-        answer: 'Control plane：跑 OSPF/BGP 建路由表；Data plane：依表轉發；Management plane：CLI/SNMP/API 管理；SDN 將控制面集中於 Controller'
+        answer: 'Control plane：跑 OSPF/BGP 建路由表； <br>Data plane：依表轉發； <br>Management plane：CLI/SNMP/API 管理； <br>SDN 將Control plane集中於 Controller'
       },
       {
         question: 'Postman 定位？',
-        answer: 'API 測試工具：發送請求、檢視回應與 Header；呼叫 DNA Center 北向 REST API 的標準驗證流程'
+        answer: '• 核心定位：基於 GUI（圖形化介面）的 API 測試與開發工具。 <br> • 基礎功能：發送 HTTP 請求、檢視 Response 內容與 Header 資訊。 <br> • 實務應用：在撰寫程式碼前，用於驗證 DNA Center 北向 REST API 的標準認證（Token）與呼叫流程。'
       },
       {
         question: 'Python JSON 解析？',
-        answer: 'json.loads() 字串→Python 物件；json.dumps() 物件→字串；requests 模組 .json() 方法最常用'
+        answer: 'json.loads() 字串→Python 物件；<br> json.dumps() 物件→字串；<br> requests 模組 .json() 方法最常用'
       },
       {
         question: 'JSON/YAML/XML 格式差異？',
-        answer: 'JSON：鍵值對+陣列、機器友善主流；YAML：縮排階層、人類可讀常用於 Ansible；XML：標籤式較冗長'
+        answer: 'JSON：鍵值對+陣列、機器友善主流；<br> YAML：縮排階層、人類可讀常用於 Ansible；<br> XML：標籤式較冗長'
       },
       {
         question: 'REST API 特性？',
-        answer: 'Stateless、HTTP 動詞操作資源（GET/POST/PUT/DELETE）、JSON 主流格式；Northbound 向上、Southbound（NETCONF/OpenFlow）向下'
+        answer: 'Stateless、HTTP 動詞操作資源（GET/POST/PUT/DELETE）、<br> JSON 主流格式；Northbound 向上、Southbound（NETCONF/OpenFlow）向下'
       },
       {
         question: '自動化工具定位？',
-        answer: 'Ansible：Agentless 配置管理；Terraform：Agentless IaC 佈建；Puppet/Chef：Agent-based 配置管理'
+        answer: 'Ansible：Agentless 配置"管理"；<br> Terraform：Agentless IaC "佈建" <br> ；Puppet/Chef：Agent-based 配置管理'
       },
       {
         question: 'NETCONF vs RESTCONF？',
-        answer: 'NETCONF：XML over SSH（TCP 830）；RESTCONF：RESTful over HTTPS（443），支援 JSON/XML；兩者皆以 YANG 為資料模型'
+        answer: 'NETCONF：XML over SSH（TCP 830）；<br> RESTCONF：RESTful over HTTPS（443），支援 JSON/XML；<br> 兩者皆以 YANG 為資料模型'
       },
       {
         question: 'HTTP Status Code？',
-        answer: '• 1xx（資訊回應）：伺服器已接收請求，正在繼續處理。<br> • 2xx（成功）：請求已成功被伺服器接收、理解並接受（如 200 成功 / 201 建立 / 204 無內容）。 <br> • 3xx（重新導向）：需要採取進一步的措施以完成請求（如 301、302 重新導向）。 <br>  • 4xx（客戶端錯誤）：請求包含語法錯誤或無法完成（如 400 錯誤請求 / 401 未授權 / 403 禁止 / 404 找不到）。 <br> • 5xx（伺服器錯誤）：伺服器在處理請求時發生錯誤（如 500 Internal Server Error）。 <br> '
+        answer: '• 1xx（資訊回應）：伺服器已接收請求，正在繼續處理。<br> • 2xx（成功）：請求已成功被伺服器接收、理解並接受 <br> （如 200 成功 / 201 建立 / 204 無內容）。 <br> • 3xx（重新導向）：需要採取進一步的措施以完成請求<br> （如 301、302 重新導向）。 <br>  • 4xx（客戶端錯誤）：請求包含語法錯誤或無法完成<br> （如 400 錯誤請求 / 401 未授權 / 403 禁止 / 404 找不到）。 <br> • 5xx（伺服器錯誤）：伺服器在處理請求時發生錯誤<br> （如 500 Internal Server Error）。 '
       },
       {
         question: 'Ansible 核心元件？',
-        answer: 'Inventory（主機清單）、Playbook（YAML 任務劇本）、Module（執行單元）、Vault（加密機敏資料）；Agentless 走 SSH/API 推送'
+        answer: 'Inventory（主機清單）、<br> Playbook（YAML 任務劇本）、<br> Module（執行單元）、<br> Vault（加密機敏資料）；<br> Agentless 走 SSH/API 推送'
       },
       {
         question: 'YANG 是什麼？',
