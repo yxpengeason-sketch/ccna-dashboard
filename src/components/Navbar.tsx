@@ -12,7 +12,9 @@ import {
   Calculator,
   ShieldCheck,
   Sun,
-  Moon
+  Moon,
+  Terminal,
+  ExternalLink
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 
@@ -54,7 +56,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, unresol
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-slate-800 bg-slate-950/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6">
+      <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 py-2">
         {/* Brand */}
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
           <div className="flex h-8 w-8 sm:h-9 sm:w-9 flex-shrink-0 items-center justify-center rounded-lg bg-sky-500/10 border border-sky-500/30 text-sky-400">
@@ -66,7 +68,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, unresol
         </div>
 
         {/* Action Button & Theme Switch */}
-        <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
           {/* One-Click Theme Switcher */}
           <button
             type="button"
@@ -88,13 +90,24 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, unresol
             )}
           </button>
 
+          <a
+            href="https://netlab-ccna.yxpeng-eason.workers.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-500 px-3 sm:px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:from-emerald-500 hover:to-teal-400 transition-all cursor-pointer whitespace-nowrap flex-shrink-0"
+          >
+            <Terminal className="h-3.5 w-3.5 flex-shrink-0" />
+            <span>Lab 實作模擬題 (beta)</span>
+            <ExternalLink className="h-3 w-3 opacity-80 flex-shrink-0" />
+          </a>
+
           {activeTab !== 'exam' && (
             <button
               onClick={() => setActiveTab('exam')}
               className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-sky-600 to-cyan-500 px-3 sm:px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:from-sky-500 hover:to-cyan-400 transition-all cursor-pointer whitespace-nowrap flex-shrink-0"
             >
               <Award className="h-3.5 w-3.5 flex-shrink-0" />
-              <span>進入隨機抽考題</span>
+              <span>隨機抽考題</span>
             </button>
           )}
         </div>
