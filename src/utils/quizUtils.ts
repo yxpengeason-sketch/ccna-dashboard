@@ -1,5 +1,6 @@
 import { Question, RuntimeQuestion, ExamConfig, WrongBookStore } from '../types';
 import { CCNA_TAXONOMY, MODULE_META } from '../data/ccnaData';
+import { matchesToken, questionMatchesKeyword } from './weaknessEngine';
 
 /**
  * 標準 Fisher-Yates (Knuth) 無偏隨機洗牌演算法
@@ -37,7 +38,7 @@ export function getQuestionKey(item: { m: number; q: string }): string {
 }
 
 /**
- * 加權考點概念識別引擎
+ * 加權考點概念識別引擎（支援單字邊界精準比對，避免短縮寫誤判）
  */
 export function detectConcept(
   qInput: string | { q?: string; e?: string; m?: number },
@@ -66,7 +67,7 @@ export function detectConcept(
     for (const [token, weight] of item.tokens) {
       const w = weight as number;
       const t = token as string;
-      if (text.toLowerCase().includes(t.toLowerCase())) {
+      if (matchesToken(text, t)) {
         score += w;
       }
     }
@@ -126,7 +127,7 @@ export function prepareRuntimeQuestion(rawItem: Question): RuntimeQuestion {
 
 /**
  * 隨機抽題考試核心演算法 (Random Exam Draw Engine)
- * 支援：官方考綱配比加權抽題、全題庫隨機抽題、單元專項抽題、弱點衝刺抽題
+ * 支援：官方考綱配比加權抽題、全題庫隨機抽題、單元專項抽題、弱點衝刺抽題、特定關鍵字專項抽題
  */
 export function drawRandomExam(
   allQuestions: Question[],
@@ -136,7 +137,24 @@ export function drawRandomExam(
   let selectedPool: Question[] = [];
   const targetCount = Math.min(config.questionCount, allQuestions.length);
 
-  if (config.strategy === 'module' && typeof config.selectedModule === 'number') {
+  if (config.strategy === 'keyword' && config.targetKeyword?.trim()) {
+    // 0. 特定關鍵字專項抽題（優先抽取該關鍵字下未克服錯題，再納入同關鍵字其他考題）
+    const unresolvedKeys = new Set(
+      Object.entries(wrongbook)
+        .filter(([, v]) => !v.resolved)
+        .map(([k]) => k)
+    );
+    const matching = allQuestions.filter(q => questionMatchesKeyword(q, config.targetKeyword!));
+    const wrongMatching = shuffleArray(matching.filter(q => unresolvedKeys.has(getQuestionKey(q))));
+    const otherMatching = shuffleArray(matching.filter(q => !unresolvedKeys.has(getQuestionKey(q))));
+    selectedPool = [...wrongMatching, ...otherMatching].slice(0, Math.min(targetCount, matching.length));
+
+    // 若指定關鍵字題數不足，不強行混入不相關題目，確保專項測驗純度；若完全為 0 則回退同模組
+    if (selectedPool.length === 0 && typeof config.selectedModule === 'number') {
+      const modPool = shuffleArray(allQuestions.filter(q => q.m === config.selectedModule));
+      selectedPool = modPool.slice(0, Math.min(targetCount, modPool.length));
+    }
+  } else if (config.strategy === 'module' && typeof config.selectedModule === 'number') {
     // 1. 指定單元模組抽題
     const modulePool = allQuestions.filter(q => q.m === config.selectedModule);
     const shuffled = shuffleArray(modulePool);

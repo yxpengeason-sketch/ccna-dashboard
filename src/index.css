@@ -1,138 +1,180 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
 
 @layer base {
   :root {
     color-scheme: dark;
+    /* Refined dark graphite workbench palette (replaces generic navy-slate AI look) */
+    --color-slate-950: #0c0e12;
+    --color-slate-900: #13161c;
+    --color-slate-800: #222732;
+    --color-slate-700: #2f3644;
+    --color-slate-600: #4b5565;
+    --color-slate-500: #7c8596;
+    --color-slate-400: #9ba3b2;
+    --color-slate-300: #cbd2dc;
+    --color-slate-200: #e3e7ee;
+    --color-slate-100: #f3f5f8;
+    --color-slate-50: #fafafa;
+
+    --surface-canvas: #0c0e12;
+    --surface-panel: #13161c;
+    --surface-subtle: #181c24;
+    --border-hairline: #232834;
+    --text-primary: #f1f3f6;
+    --text-secondary: #9ba3b2;
   }
 
   html.light {
     color-scheme: light;
-    /* Inverted Slate Scale for crisp Light Mode */
-    --color-slate-950: #f8fafc; /* Canvas background (slate-50) */
-    --color-slate-900: #ffffff; /* Card / Surface background (pure white) */
-    --color-slate-800: #f1f5f9; /* Elevated / secondary surface (slate-100) */
-    --color-slate-700: #e2e8f0; /* Dividers and main borders (slate-200) */
-    --color-slate-600: #cbd5e1; /* Hover borders (slate-300) */
-    --color-slate-500: #64748b; /* Captions and muted icons (slate-500) */
-    --color-slate-400: #475569; /* Secondary labels and body text (slate-600) */
-    --color-slate-300: #334155; /* Default body text (slate-700) */
-    --color-slate-200: #1e293b; /* Prominent text (slate-800) */
-    --color-slate-100: #0f172a; /* Main headings (slate-900) */
-    --color-slate-50: #020617;
+    /* Crisp technical paper light palette with strong structural hairlines */
+    --color-slate-950: #f6f7f9;
+    --color-slate-900: #ffffff;
+    --color-slate-800: #e3e6ec;
+    --color-slate-700: #cfd5df;
+    --color-slate-600: #9aa3b2;
+    --color-slate-500: #667085;
+    --color-slate-400: #475467;
+    --color-slate-300: #344054;
+    --color-slate-200: #1d2939;
+    --color-slate-100: #101828;
+    --color-slate-50: #090d16;
 
-    /* High contrast tinted scale for light mode */
-    --color-sky-950: #f0f9ff;
-    --color-sky-400: #0284c7;
+    --surface-canvas: #f6f7f9;
+    --surface-panel: #ffffff;
+    --surface-subtle: #f1f3f6;
+    --border-hairline: #e2e6ed;
+    --text-primary: #101828;
+    --text-secondary: #475467;
+
+    /* Calibrated semantic contrast in light mode */
+    --color-sky-950: #f0f7ff;
+    --color-sky-500: #0284c7;
+    --color-sky-400: #0369a1;
     --color-sky-300: #0369a1;
     --color-sky-200: #075985;
     --color-sky-100: #0c4a6e;
 
-    --color-emerald-950: #f0fdf4;
-    --color-emerald-400: #059669;
+    --color-emerald-950: #f0fdf5;
+    --color-emerald-500: #059669;
+    --color-emerald-400: #047857;
     --color-emerald-300: #047857;
     --color-emerald-200: #065f46;
     --color-emerald-100: #064e3b;
 
     --color-rose-950: #fff1f2;
-    --color-rose-400: #e11d48;
+    --color-rose-500: #e11d48;
+    --color-rose-400: #be123c;
     --color-rose-300: #be123c;
     --color-rose-200: #9f1239;
     --color-rose-100: #881337;
 
     --color-amber-950: #fffbeb;
-    --color-amber-400: #d97706;
+    --color-amber-500: #d97706;
+    --color-amber-400: #b45309;
     --color-amber-300: #b45309;
     --color-amber-200: #92400e;
     --color-amber-100: #78350f;
 
-    --color-cyan-400: #0891b2;
-    --color-teal-400: #0d9488;
+    --color-cyan-400: #0e7490;
+    --color-teal-400: #0f766e;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+                color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--color-sky-500);
+    outline-offset: 2px;
   }
 }
 
-/* Base transitions for theme switching */
-body, header, nav, footer {
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-}
-
-/* Light mode specific element enhancements */
+/* Light mode heading & form refinements without breaking solid accent buttons */
 html.light h1.text-white,
 html.light h2.text-white,
 html.light h3.text-white,
 html.light h4.text-white,
-html.light .text-white.brand-title,
-html.light span.text-white:not(button *):not(.bg-sky-500 *):not(.bg-sky-600 *):not(.bg-emerald-600 *):not(.bg-rose-600 *):not(.bg-gradient-to-r *):not([class*="bg-sky-"]):not([class*="bg-rose-"]):not([class*="bg-emerald-"]),
-html.light b.text-white {
-  color: #0f172a !important;
+html.light b.text-white,
+html.light span.text-white:not(a *):not(button *):not([class*="bg-sky-"]):not([class*="bg-rose-"]):not([class*="bg-emerald-"]) {
+  color: #101828;
 }
 
-/* Filter pills and button active states in light mode */
 html.light .bg-slate-800.text-white,
 html.light button.bg-slate-800.text-white {
-  color: #0f172a !important;
-  background-color: #e2e8f0 !important;
-  border-color: #cbd5e1 !important;
+  color: #101828;
+  background-color: #e4e7ec;
 }
 
-html.light .bg-amber-500.text-slate-950,
-html.light button.bg-amber-500.text-slate-950 {
-  color: #0f172a !important;
-}
-
-/* Light mode card elevation and contrast */
-html.light .bg-slate-900,
-html.light .bg-slate-900\/80,
-html.light .bg-slate-900\/70,
-html.light .bg-slate-900\/60,
-html.light .bg-slate-900\/50,
-html.light .bg-slate-900\/40 {
-  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
-}
-
-/* Light mode header and nav bar styling */
-html.light header {
-  background-color: rgba(255, 255, 255, 0.9) !important;
-  border-bottom-color: #e2e8f0 !important;
-}
-html.light nav {
-  background-color: #ffffff !important;
-  border-top-color: #f1f5f9 !important;
-}
-html.light footer {
-  background-color: #f8fafc !important;
-  border-top-color: #e2e8f0 !important;
-}
-
-/* Light mode inputs and form elements */
 html.light input[type="text"],
 html.light input[type="number"],
 html.light input[type="date"],
 html.light select,
 html.light textarea {
-  background-color: #ffffff !important;
-  color: #0f172a !important;
-  border-color: #cbd5e1 !important;
+  background-color: #ffffff;
+  color: #101828;
+  border-color: #d0d5dd;
 }
-html.light select option {
-  background-color: #ffffff !important;
-  color: #0f172a !important;
-}
+
 html.light input::placeholder {
-  color: #94a3b8 !important;
+  color: #98a2b3;
 }
 
-/* Light mode code / CLI blocks */
 html.light pre {
-  background-color: #f8fafc !important;
-  color: #0f172a !important;
-  border-color: #e2e8f0 !important;
-}
-html.light code {
-  background-color: #f1f5f9;
-  color: #0f172a;
+  background-color: #f8f9fb;
+  color: #101828;
+  border-color: #e4e7ec;
 }
 
-/* Light mode scrollbar */
-html.light ::-webkit-scrollbar-thumb {
-  background-color: #cbd5e1;
+html.light code {
+  background-color: #f1f3f6;
+  color: #101828;
+  padding: 0.1rem 0.3rem;
+  border-radius: 0.25rem;
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(124, 133, 150, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(124, 133, 150, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

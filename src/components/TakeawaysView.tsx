@@ -1,10 +1,26 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { TAKEAWAYS_DATA } from '../data/takeawaysData';
-import { Sparkles, Layers, RotateCcw } from 'lucide-react';
+import { RotateCcw, Search, X } from 'lucide-react';
 
-export const TakeawaysView: React.FC = () => {
+interface TakeawaysViewProps {
+  initialKeyword?: string;
+}
+
+function stripHtml(html: string): string {
+  return html.replace(/<[^>]+>/g, ' ');
+}
+
+export const TakeawaysView: React.FC<TakeawaysViewProps> = ({ initialKeyword = '' }) => {
   const [activeModuleIdx, setActiveModuleIdx] = useState<string | number>('all');
+  const [searchTerm, setSearchTerm] = useState<string>(initialKeyword);
   const [flippedSet, setFlippedSet] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    setSearchTerm(initialKeyword);
+    if (initialKeyword) {
+      setActiveModuleIdx('all');
+    }
+  }, [initialKeyword]);
 
   const toggleFlip = (cardKey: string) => {
     setFlippedSet(prev => {
@@ -24,46 +40,99 @@ export const TakeawaysView: React.FC = () => {
 
   const totalCards = TAKEAWAYS_DATA.reduce((sum, m) => sum + m.cards.length, 0);
 
-  const filteredModules =
-    activeModuleIdx === 'all'
-      ? TAKEAWAYS_DATA
-      : [TAKEAWAYS_DATA[Number(activeModuleIdx)]].filter(Boolean);
+  const filterCards = (cards: typeof TAKEAWAYS_DATA[0]['cards']) => {
+    if (!searchTerm.trim()) {
+      return cards.map((card, origIdx) => ({ card, origIdx }));
+    }
+    const kw = searchTerm.trim().toLowerCase();
+    return cards
+      .map((card, origIdx) => ({ card, origIdx }))
+      .filter(
+        ({ card }) =>
+          card.question.toLowerCase().includes(kw) ||
+          stripHtml(card.answer).toLowerCase().includes(kw)
+      );
+  };
+
+  const filteredModules = TAKEAWAYS_DATA.map((m, idx) => ({
+    ...m,
+    idx,
+    matchedCards: filterCards(m.cards)
+  })).filter(m => {
+    if (activeModuleIdx !== 'all' && activeModuleIdx !== m.idx) return false;
+    return m.matchedCards.length > 0;
+  });
+
+  const matchedCount = filteredModules.reduce((sum, m) => sum + m.matchedCards.length, 0);
 
   return (
     <div className="space-y-6">
-      {/* Header and Filter */}
-      <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-5 shadow-lg">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+      {/* Page Header & Controls */}
+      <div className="pb-5 border-b border-slate-800 space-y-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-amber-400 mb-1">
-              <Sparkles className="h-4 w-4" />
-              <span>CCNA 6 大模組重點翻卡 (Key Takeaways)</span>
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100">
+              考點速記翻卡
+            </h1>
+            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+              <span>CCNA 六大考綱核心重點</span>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono tabular-nums">
+                已翻看 <strong className="text-slate-200">{flippedSet.size}</strong> / {totalCards}
+              </span>
+              {searchTerm.trim() && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono tabular-nums text-sky-400">
+                    符合 {matchedCount} 張
+                  </span>
+                </>
+              )}
             </div>
-            <h2 className="text-xl font-bold text-white">考點速記翻卡記憶庫</h2>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className="text-xs text-slate-400">
-              已翻看：<b className="font-mono text-sky-400 font-bold">{flippedSet.size}</b> / {totalCards} 張
-            </span>
+          <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+            <div className="relative flex-1 md:w-72">
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-500" />
+              <input
+                type="text"
+                placeholder="搜尋 OSPF, VLAN, STP, NAT, REST..."
+                value={searchTerm}
+                onChange={e => setSearchTerm(e.target.value)}
+                className="w-full rounded-md border border-slate-800 bg-slate-900 pl-9 pr-8 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500"
+              />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm('')}
+                  aria-label="清除搜尋關鍵字"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 text-slate-500 hover:text-slate-200 cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+
             <button
+              type="button"
               onClick={handleResetFlips}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border border-slate-800 bg-slate-900 text-slate-300 hover:text-slate-100 hover:border-slate-700 transition-colors cursor-pointer whitespace-nowrap"
             >
-              <RotateCcw className="h-3 w-3" />
-              <span>重置卡片</span>
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>重置翻面</span>
             </button>
           </div>
         </div>
 
-        {/* Filter Pills */}
-        <div className="flex flex-wrap gap-2 mt-4">
+        {/* Module Filter Tabs */}
+        <div className="flex flex-wrap gap-1.5">
           <button
+            type="button"
             onClick={() => setActiveModuleIdx('all')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
               activeModuleIdx === 'all'
-                ? 'bg-sky-500 text-white font-semibold shadow'
-                : 'bg-slate-950 text-slate-400 hover:text-slate-200 border border-slate-800'
+                ? 'bg-sky-600 text-white'
+                : 'bg-slate-900 text-slate-400 hover:text-slate-200 border border-slate-800'
             }`}
           >
             全部 ({totalCards})
@@ -71,12 +140,13 @@ export const TakeawaysView: React.FC = () => {
 
           {TAKEAWAYS_DATA.map((m, idx) => (
             <button
+              type="button"
               key={idx}
               onClick={() => setActiveModuleIdx(idx)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
+              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 activeModuleIdx === idx
-                  ? 'bg-sky-500 text-white font-semibold shadow'
-                  : 'bg-slate-950 text-slate-400 hover:text-slate-200 border border-slate-800'
+                  ? 'bg-sky-600 text-white'
+                  : 'bg-slate-900 text-slate-400 hover:text-slate-200 border border-slate-800'
               }`}
             >
               {idx + 1}. {m.moduleName} ({m.cards.length})
@@ -85,71 +155,100 @@ export const TakeawaysView: React.FC = () => {
         </div>
       </div>
 
-      {/* Cards Sections */}
-      <div className="space-y-8">
-        {filteredModules.map((mGroup, gIdx) => (
-          <div key={gIdx} className="space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-              <h3 className="text-sm font-bold text-amber-300 flex items-center gap-2">
-                <Layers className="h-4 w-4" />
-                <span>{mGroup.moduleName}</span>
-                <span className="text-xs px-2 py-0.2 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30">
-                  權重 {mGroup.weight}
+      {/* Empty Search State */}
+      {filteredModules.length === 0 ? (
+        <div className="rounded-lg border border-slate-800 bg-slate-900 p-10 text-center space-y-3">
+          <p className="text-sm text-slate-300">
+            找不到與「<span className="font-mono font-semibold text-sky-400">{searchTerm}</span>」相符的翻卡內容
+          </p>
+          <p className="text-xs text-slate-500">
+            建議改用簡短關鍵字（例如 OSPF、VLAN、STP、NAT、ACL、REST）或切回全部模組。
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setSearchTerm('');
+              setActiveModuleIdx('all');
+            }}
+            className="px-3.5 py-1.5 rounded-md border border-slate-700 bg-slate-950 text-xs font-medium text-slate-200 hover:border-slate-600 cursor-pointer"
+          >
+            清除篩選條件
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-8">
+          {filteredModules.map(mGroup => (
+            <section key={mGroup.moduleName} className="space-y-4">
+              <div className="flex items-baseline justify-between pb-2 border-b border-slate-800">
+                <div className="flex items-baseline gap-2.5">
+                  <h2 className="text-sm font-semibold text-slate-100">
+                    {mGroup.idx + 1}. {mGroup.moduleName}
+                  </h2>
+                  <span className="text-xs text-slate-500">
+                    考綱權重 {mGroup.weight}
+                  </span>
+                </div>
+                <span className="text-xs text-slate-500 font-mono tabular-nums">
+                  {mGroup.matchedCards.length} 張
                 </span>
-              </h3>
-              <span className="text-xs text-slate-500 font-mono">
-                {mGroup.cards.length} 張卡片
-              </span>
-            </div>
+              </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {mGroup.cards.map((card, cIdx) => {
-                const key = `${mGroup.moduleName}_${cIdx}`;
-                const isFlipped = flippedSet.has(key);
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {mGroup.matchedCards.map(({ card, origIdx }) => {
+                  const key = `${mGroup.moduleName}_${origIdx}`;
+                  const isFlipped = flippedSet.has(key);
 
-                return (
-                  <div
-                    key={cIdx}
-                    onClick={() => toggleFlip(key)}
-                    className="min-h-[220px] rounded-xl border border-slate-800 bg-slate-900/60 p-5 shadow-sm hover:border-sky-500/40 transition-all cursor-pointer flex flex-col justify-between"
-                  >
-                    {!isFlipped ? (
-                      <div className="flex-1 flex flex-col justify-between">
-                        <div>
-                          <span className="font-mono text-xs font-bold text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded border border-sky-500/30">
-                            #{cIdx + 1}
-                          </span>
-                          <div className="mt-3 text-sm font-semibold text-slate-100 leading-relaxed">
-                            {card.question}
+                  return (
+                    <button
+                      type="button"
+                      key={key}
+                      onClick={() => toggleFlip(key)}
+                      className={`min-h-[200px] text-left rounded-lg border p-5 transition-colors cursor-pointer flex flex-col justify-between ${
+                        isFlipped
+                          ? 'border-emerald-500/40 bg-emerald-950/20'
+                          : 'border-slate-800 bg-slate-900 hover:border-slate-700'
+                      }`}
+                    >
+                      {!isFlipped ? (
+                        <>
+                          <div>
+                            <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 mb-3">
+                              <span>CARD #{String(origIdx + 1).padStart(2, '0')}</span>
+                              <span>題目</span>
+                            </div>
+                            <div className="text-sm font-semibold text-slate-100 leading-relaxed">
+                              {card.question}
+                            </div>
                           </div>
-                        </div>
-                        <div className="text-[11px] text-sky-400/80 pt-3 border-t border-slate-800/80 text-center">
-                          👆 點擊翻面查看考點速記
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="flex-1 flex flex-col justify-between bg-emerald-950/20 -m-5 p-5 rounded-xl border border-emerald-500/30">
-                        <div>
-                          <span className="font-mono text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/30">
-                            #{cIdx + 1} 答案速解
-                          </span>
-                          <div
-                            className="mt-3 text-xs leading-relaxed text-emerald-100/90"
-                            dangerouslySetInnerHTML={{ __html: card.answer }}
-                          />
-                        </div>
-                        <div className="text-[11px] text-emerald-400/80 pt-3 border-t border-emerald-500/20 text-center">
-                          👆 點擊再次翻面
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        ))}
-      </div>
+                          <div className="text-[11px] text-slate-500 pt-3 mt-4 border-t border-slate-800/80">
+                            點擊翻面查看解答
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div>
+                            <div className="flex items-center justify-between text-[11px] font-mono text-emerald-400 mb-3">
+                              <span>CARD #{String(origIdx + 1).padStart(2, '0')}</span>
+                              <span>速記解答</span>
+                            </div>
+                            <div
+                              className="text-xs leading-relaxed text-slate-200"
+                              dangerouslySetInnerHTML={{ __html: card.answer }}
+                            />
+                          </div>
+                          <div className="text-[11px] text-emerald-400/80 pt-3 mt-4 border-t border-emerald-500/20">
+                            點擊翻回題目
+                          </div>
+                        </>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

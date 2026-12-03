@@ -30,16 +30,37 @@ export interface WrongBookRecord {
 
 export type WrongBookStore = Record<string, WrongBookRecord>;
 
-export type ExamStrategy = 'weighted' | 'uniform' | 'module' | 'weakness';
+export type ExamStrategy = 'weighted' | 'uniform' | 'module' | 'weakness' | 'keyword';
 export type ExamStyle = 'simulation' | 'practice';
 
 export interface ExamConfig {
   questionCount: number;
   strategy: ExamStrategy;
   selectedModule?: number;
+  targetKeyword?: string;
   style: ExamStyle;
   timed: boolean;
   timeLimitMinutes: number; // e.g. 1.5 min per question or fixed
+}
+
+export interface WeaknessKeywordEntry {
+  id: string;
+  keyword: string;
+  searchQuery: string;
+  moduleId: number;
+  conceptName: string;
+  unresolved: number;
+  totalWrongs: number;
+  severity: number;
+  matchedTerms: string[];
+  records: { key: string; record: WrongBookRecord }[];
+  resources: {
+    takeaways: number;
+    tables: number;
+    labs: number;
+    pitfalls: number;
+    quizTotal: number;
+  };
 }
 
 export interface ExamUserAnswer {

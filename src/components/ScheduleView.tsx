@@ -2,23 +2,15 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { SCHEDULE_DATA } from '../data/scheduleData';
 import { TAKEAWAYS_DATA } from '../data/takeawaysData';
 import {
-  Calendar,
   RotateCcw,
-  Target,
   Clock,
-  Sparkles,
   ChevronDown,
   ChevronRight,
   ChevronUp,
   CheckCircle2,
-  CalendarDays,
   Columns,
   Eye,
   EyeOff,
-  Flame,
-  ArrowRight,
-  BookOpen,
-  Lightbulb,
   HelpCircle
 } from 'lucide-react';
 
@@ -33,11 +25,10 @@ const STAGES: StageGroup[] = [
   { name: '打地基', startDay: 1, endDay: 7, desc: '網路架構、實體層、OSI/TCP模型與 IPv4/IPv6' },
   { name: '路由深潛', startDay: 8, endDay: 14, desc: 'OSPF 鄰居狀態、路由仲裁、ACL 與 NAT 實測' },
   { name: '存取層與安全', startDay: 15, endDay: 21, desc: 'STP 根橋選舉、EtherChannel、WLAN 與 L2 安全' },
-  { name: '衝刺收尾', startDay: 22, endDay: 30, desc: 'IP 服務 (DHCP/QoS)、自動化 SDN、全真模考與考前總驗收' },
+  { name: '衝刺收尾', startDay: 22, endDay: 30, desc: 'IP 服務 (DHCP/QoS)、自動化 SDN、全真模考與考前總驗收' }
 ];
 
 export const ScheduleView: React.FC = () => {
-  // ── Local Storage States ──
   const [checkedDays, setCheckedDays] = useState<Record<number, boolean>>({});
   const [targetDate, setTargetDate] = useState<string>(() => {
     try {
@@ -46,12 +37,9 @@ export const ScheduleView: React.FC = () => {
       return '';
     }
   });
+  const [confirmReset, setConfirmReset] = useState<boolean>(false);
 
-  // ── Collapsible States ──
-  // Stage collapse state: record of stageName -> boolean (true = collapsed)
   const [collapsedStages, setCollapsedStages] = useState<Record<string, boolean>>({});
-  
-  // Column collapse states (欄位收合)
   const [hideStageCol, setHideStageCol] = useState<boolean>(false);
   const [hideRatioCol, setHideRatioCol] = useState<boolean>(false);
 
@@ -76,14 +64,16 @@ export const ScheduleView: React.FC = () => {
     }
   };
 
-  const handleReset = () => {
-    if (confirm('確定要重設 30 天複習進度嗎？')) {
-      setCheckedDays({});
+  const handleConfirmReset = () => {
+    setCheckedDays({});
+    try {
       localStorage.removeItem('ccna-prog');
+    } catch (e) {
+      console.warn('Failed to clear schedule progress', e);
     }
+    setConfirmReset(false);
   };
 
-  // ── Target Date Functions ──
   const handleSaveTargetDate = (newDate: string) => {
     setTargetDate(newDate);
     try {
@@ -130,7 +120,6 @@ export const ScheduleView: React.FC = () => {
     return 31 - daysRemaining;
   }, [daysRemaining]);
 
-  // ── Random Concept Question Logic ──
   const allConceptCards = useMemo(() => {
     return TAKEAWAYS_DATA.flatMap((m, mIdx) =>
       m.cards.map((c, cIdx) => ({
@@ -163,11 +152,9 @@ export const ScheduleView: React.FC = () => {
 
   const currentConcept = allConceptCards[conceptIdx] || allConceptCards[0];
 
-  // Overall progress
   const completedCount = Object.values(checkedDays).filter(Boolean).length;
   const progressPct = Math.round((completedCount / SCHEDULE_DATA.length) * 100);
 
-  // ── Stage Collapsing ──
   const toggleStage = (stageName: string) => {
     setCollapsedStages(prev => ({
       ...prev,
@@ -193,150 +180,197 @@ export const ScheduleView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* ══════════ TOP: 考試倒數提醒 & 概念理解隨機小問題 ══════════ */}
-      <div className="rounded-xl border border-sky-500/30 bg-gradient-to-r from-sky-950/40 via-slate-900 to-slate-900/90 p-5 sm:p-6 shadow-xl space-y-4">
-        {/* Row 1: 單純考試倒數提醒 */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-800/80">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-semibold text-sky-400">
-              <Clock className="h-4 w-4" />
-              <span>考試倒數提醒</span>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
-                {targetDate ? (
-                  <span>
-                    目標考期：<span className="font-mono text-sky-300">{targetDate}</span>
-                  </span>
-                ) : (
-                  <span>自選目標考試日期</span>
-                )}
-              </h2>
+      {/* Page Header & Exam Countdown */}
+      <div className="pb-5 border-b border-slate-800 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100">
+              30 天考前衝刺排程
+            </h1>
+            {daysRemaining !== null && (
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold border font-mono tabular-nums ${
+                  daysRemaining > 0
+                    ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
+                    : daysRemaining === 0
+                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                    : 'bg-rose-500/10 border-rose-500/30 text-rose-400'
+                }`}
+              >
+                <Clock className="h-3.5 w-3.5" />
+                {daysRemaining > 0
+                  ? `倒數 ${daysRemaining} 天`
+                  : daysRemaining === 0
+                  ? '今日應考'
+                  : `考期已過 ${Math.abs(daysRemaining)} 天`}
+              </span>
+            )}
+          </div>
+          <p className="mt-1 text-xs text-slate-400">
+            {targetDate
+              ? `目標考期 ${targetDate}${recommendedStudyDay ? ` · 建議進度 Day ${recommendedStudyDay}` : ''}`
+              : '設定目標考試日期以自動標記每日建議進度'}
+          </p>
+        </div>
 
-              {daysRemaining !== null && (
-                <div className="flex items-center gap-2">
-                  {daysRemaining > 0 ? (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 border border-amber-500/40 text-amber-300">
-                      <Flame className="h-3.5 w-3.5 text-amber-400 animate-pulse" />
-                      倒數 <b className="font-mono text-sm text-white">{daysRemaining}</b> 天
-                    </span>
-                  ) : daysRemaining === 0 ? (
-                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 border border-emerald-500/40 text-emerald-300">
-                      🎉 就是今天！考場加油！
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/20 border border-rose-500/30 text-rose-300">
-                      考期已過 {Math.abs(daysRemaining)} 天
-                    </span>
-                  )}
-                </div>
-              )}
+        {/* Date Picker Controls */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <input
+            type="date"
+            value={targetDate}
+            min={todayStr}
+            onChange={e => handleSaveTargetDate(e.target.value)}
+            className="rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs font-mono text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
+          />
+          {[14, 30, 60].map(days => (
+            <button
+              key={days}
+              onClick={() => setPresetDays(days)}
+              className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer border ${
+                daysRemaining === days
+                  ? 'bg-sky-500/15 text-sky-400 border-sky-500/50 font-semibold'
+                  : 'bg-slate-900 text-slate-400 border-slate-800 hover:border-slate-700 hover:text-slate-200'
+              }`}
+            >
+              {days}天
+            </button>
+          ))}
+          {targetDate && (
+            <button
+              onClick={() => handleSaveTargetDate('')}
+              className="px-2 py-1.5 text-xs text-slate-400 hover:text-rose-400 transition-colors cursor-pointer"
+              title="清除日期"
+            >
+              清除
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Top Two-Column Workbench: Progress + Random Concept Check */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Progress Panel */}
+        <div className="lg:col-span-5 rounded-lg border border-slate-800 bg-slate-900 p-5 flex flex-col justify-between gap-4">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <div className="text-xs font-medium text-slate-400">總體完成進度</div>
+              <div className="mt-1 flex items-baseline gap-2">
+                <span className="font-mono text-2xl font-bold text-slate-100 tabular-nums">
+                  {progressPct}%
+                </span>
+                <span className="font-mono text-xs text-slate-400 tabular-nums">
+                  ({completedCount} / {SCHEDULE_DATA.length} 天)
+                </span>
+              </div>
             </div>
+
+            {!confirmReset ? (
+              <button
+                onClick={() => setConfirmReset(true)}
+                disabled={completedCount === 0}
+                className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
+                  completedCount === 0
+                    ? 'border-slate-800 text-slate-600 cursor-not-allowed'
+                    : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-rose-400 hover:border-rose-500/40 cursor-pointer'
+                }`}
+              >
+                <RotateCcw className="h-3 w-3" />
+                <span>重設</span>
+              </button>
+            ) : (
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={handleConfirmReset}
+                  className="px-2.5 py-1 rounded-md text-xs font-medium bg-rose-600 text-white hover:bg-rose-500 cursor-pointer"
+                >
+                  確認清空
+                </button>
+                <button
+                  onClick={() => setConfirmReset(false)}
+                  className="px-2 py-1 rounded-md text-xs border border-slate-800 text-slate-400 hover:text-slate-200 cursor-pointer"
+                >
+                  取消
+                </button>
+              </div>
+            )}
           </div>
 
-          {/* Quick Date Picker Controls */}
-          <div className="flex flex-wrap items-center gap-2">
-            <input
-              type="date"
-              value={targetDate}
-              min={todayStr}
-              onChange={e => handleSaveTargetDate(e.target.value)}
-              className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-mono font-medium text-sky-300 focus:outline-none focus:border-sky-500 cursor-pointer"
-            />
-            <button
-              onClick={() => setPresetDays(14)}
-              className={`px-2.5 py-1.5 rounded-lg text-xs transition-all cursor-pointer border ${
-                daysRemaining === 14
-                  ? 'bg-sky-500/20 text-sky-300 border-sky-500/50 shadow-sm font-semibold ring-1 ring-sky-500/30'
-                  : 'bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700 hover:text-slate-200'
-              }`}
-            >
-              14天
-            </button>
-            <button
-              onClick={() => setPresetDays(30)}
-              className={`px-2.5 py-1.5 rounded-lg text-xs transition-all cursor-pointer border ${
-                daysRemaining === 30
-                  ? 'bg-sky-500/20 text-sky-300 border-sky-500/50 shadow-sm font-semibold ring-1 ring-sky-500/30'
-                  : 'bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700 hover:text-slate-200'
-              }`}
-            >
-              30天
-            </button>
-            <button
-              onClick={() => setPresetDays(60)}
-              className={`px-2.5 py-1.5 rounded-lg text-xs transition-all cursor-pointer border ${
-                daysRemaining === 60
-                  ? 'bg-sky-500/20 text-sky-300 border-sky-500/50 shadow-sm font-semibold ring-1 ring-sky-500/30'
-                  : 'bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700 hover:text-slate-200'
-              }`}
-            >
-              60天
-            </button>
-            {targetDate && (
-              <button
-                onClick={() => handleSaveTargetDate('')}
-                className="px-2 py-1.5 text-xs text-slate-400 hover:text-rose-400 transition-colors cursor-pointer"
-                title="清除日期"
-              >
-                清除
-              </button>
-            )}
+          <div className="space-y-2">
+            <div className="h-2 w-full rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+              <div
+                className="h-full bg-sky-500 transition-all duration-300"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+            <div className="grid grid-cols-4 gap-2 pt-1 text-[11px] text-slate-400">
+              {STAGES.map(stage => {
+                const days = SCHEDULE_DATA.filter(
+                  d => d.day >= stage.startDay && d.day <= stage.endDay
+                );
+                const done = days.filter(d => !!checkedDays[d.day]).length;
+                return (
+                  <div key={stage.name} className="truncate">
+                    <span className="text-slate-300">{stage.name}</span>
+                    <span className="block font-mono text-slate-500 tabular-nums">
+                      {done}/{days.length}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        {/* Row 2: 隨機小問題詢問概念理解 */}
+        {/* Random Concept Check Panel */}
         {currentConcept && (
-          <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4 transition-all">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-              <div className="flex items-center gap-2">
-                <span className="flex items-center gap-1.5 text-xs font-semibold text-amber-400">
-                  <Lightbulb className="h-4 w-4 text-amber-400" />
-                  <span>概念隨機小抽問</span>
-                </span>
-                <span className="text-xs px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/30 font-medium">
-                  {currentConcept.moduleName}
-                </span>
+          <div className="lg:col-span-7 rounded-lg border border-slate-800 bg-slate-900 p-5 flex flex-col justify-between gap-3">
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="font-semibold text-amber-400">隨機概念抽問</span>
+                  <span className="text-slate-600">·</span>
+                  <span className="text-sky-400 font-medium">{currentConcept.moduleName}</span>
+                </div>
+
+                <button
+                  onClick={handleNextConcept}
+                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-slate-950 border border-slate-800 text-slate-300 hover:text-sky-400 hover:border-slate-700 transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  <span>換一題</span>
+                </button>
               </div>
 
-              <button
-                onClick={handleNextConcept}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-900 border border-slate-800 text-slate-300 hover:text-sky-300 hover:border-sky-500/40 transition-colors cursor-pointer"
-              >
-                <RotateCcw className="h-3 w-3" />
-                <span>換一題抽問</span>
-              </button>
+              <div className="text-sm font-semibold text-slate-100 leading-relaxed">
+                {currentConcept.question}
+              </div>
             </div>
 
-            {/* Question Stem */}
-            <div className="text-sm font-semibold text-slate-100 leading-relaxed mb-3">
-              ❓ {currentConcept.question}
-            </div>
-
-            {/* Toggle / Answer Box */}
             {!showConceptAnswer ? (
-              <button
-                onClick={() => setShowConceptAnswer(true)}
-                className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900 border border-dashed border-slate-700 text-sky-400 hover:bg-slate-800 hover:border-sky-500 transition-all cursor-pointer"
-              >
-                <HelpCircle className="h-3.5 w-3.5" />
-                <span>思考完成，點擊揭曉概念理解解答</span>
-              </button>
+              <div>
+                <button
+                  onClick={() => setShowConceptAnswer(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-slate-950 border border-dashed border-slate-700 text-sky-400 hover:border-sky-500 transition-colors cursor-pointer"
+                >
+                  <HelpCircle className="h-3.5 w-3.5" />
+                  <span>揭曉概念解答</span>
+                </button>
+              </div>
             ) : (
-              <div className="rounded-lg bg-emerald-950/20 border border-emerald-500/30 p-3.5 text-xs text-emerald-100/90 leading-relaxed space-y-2">
+              <div className="rounded-md bg-slate-950 border border-emerald-500/30 p-3.5 text-xs leading-relaxed space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-emerald-400 flex items-center gap-1">
-                    <CheckCircle2 className="h-3.5 w-3.5" /> 概念重點解析：
+                  <span className="font-semibold text-emerald-400 flex items-center gap-1">
+                    <CheckCircle2 className="h-3.5 w-3.5" /> 重點解析
                   </span>
                   <button
                     onClick={() => setShowConceptAnswer(false)}
-                    className="text-[11px] text-emerald-400/80 hover:text-emerald-300 cursor-pointer"
+                    className="text-[11px] text-slate-400 hover:text-slate-200 cursor-pointer"
                   >
-                    收合解答
+                    收合
                   </button>
                 </div>
                 <div
-                  className="pt-1 text-slate-200"
+                  className="text-slate-300"
                   dangerouslySetInnerHTML={{ __html: currentConcept.answer }}
                 />
               </div>
@@ -345,133 +379,73 @@ export const ScheduleView: React.FC = () => {
         )}
       </div>
 
-      {/* ══════════ PROGRESS & DASHBOARD HEADER ══════════ */}
-      <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-5 shadow-lg">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-sky-400 mb-1">
-              <Calendar className="h-4 w-4" />
-              <span>30 天全科衝刺配速表</span>
-            </div>
-            <h2 className="text-xl font-bold text-white">考前衝刺排程管理自評</h2>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={handleReset}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-800 bg-slate-950 text-slate-400 hover:text-rose-400 transition-colors cursor-pointer"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span>重設進度</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Progress bar */}
-        <div className="mt-4">
-          <div className="flex items-center justify-between text-xs mb-2">
-            <span className="text-slate-400">總體完成進度：</span>
-            <span className="font-mono font-bold text-sky-400 tabular-nums">
-              {completedCount} / {SCHEDULE_DATA.length} 天 ({progressPct}%)
-            </span>
-          </div>
-          <div className="h-2.5 w-full rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-emerald-500 to-sky-500 transition-all duration-300"
-              style={{ width: `${progressPct}%` }}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* ══════════ TABLE CONTROLS & COLLAPSIBLE SETTINGS ══════════ */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-        {/* Stage Collapse Controls */}
+      {/* Table Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <button
             onClick={toggleAllStages}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-800 bg-slate-900 text-slate-300 hover:text-white hover:border-slate-700 transition-all cursor-pointer shadow-sm"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border border-slate-800 bg-slate-900 text-slate-300 hover:text-slate-100 hover:border-slate-700 transition-colors cursor-pointer"
           >
             {areAllStagesCollapsed ? (
               <>
                 <ChevronDown className="h-3.5 w-3.5 text-sky-400" />
-                <span>展開所有階段</span>
+                <span>展開全部階段</span>
               </>
             ) : (
               <>
                 <ChevronUp className="h-3.5 w-3.5 text-sky-400" />
-                <span>收合所有階段</span>
+                <span>收合全部階段</span>
               </>
             )}
           </button>
 
           <span className="text-xs text-slate-500 hidden sm:inline">
-            （可點擊下方各階段標題單獨收合 / 展開）
+            點擊階段列可單獨收合，點擊任一日程列即可勾選完成
           </span>
         </div>
 
-        {/* Column Visibility Controls (欄位收合) */}
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-slate-400 flex items-center gap-1 font-medium">
-            <Columns className="h-3.5 w-3.5 text-slate-500" />
-            <span>欄位收合：</span>
+        <div className="flex items-center gap-1.5">
+          <span className="text-xs text-slate-500 flex items-center gap-1 mr-1">
+            <Columns className="h-3.5 w-3.5" />
+            <span>欄位</span>
           </span>
 
           <button
             onClick={() => setHideStageCol(!hideStageCol)}
-            className={`flex items-center gap-1 px-2.5 py-1 rounded text-xs transition-colors cursor-pointer border ${
+            className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs transition-colors cursor-pointer border ${
               hideStageCol
-                ? 'bg-amber-500/10 border-amber-500/30 text-amber-300'
-                : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+                ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
             }`}
-            title="點擊收合或顯示「階段」欄位"
           >
             {hideStageCol ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
-            <span>階段欄位 {hideStageCol ? '(已收合)' : ''}</span>
+            <span>階段</span>
           </button>
 
           <button
             onClick={() => setHideRatioCol(!hideRatioCol)}
-            className={`flex items-center gap-1 px-2.5 py-1 rounded text-xs transition-colors cursor-pointer border ${
+            className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs transition-colors cursor-pointer border ${
               hideRatioCol
-                ? 'bg-amber-500/10 border-amber-500/30 text-amber-300'
-                : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+                ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
             }`}
-            title="點擊收合或顯示「理論 : 實作」欄位"
           >
             {hideRatioCol ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
-            <span>理論:實作欄位 {hideRatioCol ? '(已收合)' : ''}</span>
+            <span>理論:實作</span>
           </button>
         </div>
       </div>
 
-      {/* ══════════ MAIN SCHEDULE TABLE (With Stage Accordion & Collapsible Columns) ══════════ */}
-      <div className="rounded-xl border border-slate-800 bg-slate-900/60 overflow-hidden shadow-lg">
+      {/* Main Schedule Table */}
+      <div className="rounded-lg border border-slate-800 bg-slate-900 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-slate-950 text-slate-300 border-b border-slate-800 font-semibold select-none">
-                {/* Column 1: Day */}
-                <th className="py-3 px-4 w-20">Day</th>
-
-                {/* Column 2: 階段 */}
-                {!hideStageCol && (
-                  <th className="py-3 px-4 w-32 transition-all">
-                    階段
-                  </th>
-                )}
-
-                {/* Column 3: 核心複習重點 */}
+              <tr className="bg-slate-950 text-slate-400 border-b border-slate-800 font-semibold select-none">
+                <th className="py-3 px-4 w-24">Day</th>
+                {!hideStageCol && <th className="py-3 px-4 w-28">階段</th>}
                 <th className="py-3 px-4">核心複習重點</th>
-
-                {/* Column 4: 理論 : 實作 */}
-                {!hideRatioCol && (
-                  <th className="py-3 px-4 w-28 transition-all">
-                    理論 : 實作
-                  </th>
-                )}
-
-                {/* Column 5: 完成 */}
+                {!hideRatioCol && <th className="py-3 px-4 w-28">理論 : 實作</th>}
                 <th className="py-3 px-4 w-16 text-center">完成</th>
               </tr>
             </thead>
@@ -487,42 +461,38 @@ export const ScheduleView: React.FC = () => {
 
                 return (
                   <React.Fragment key={stage.name}>
-                    {/* Stage Group Header Row (Collapsible Click Target) */}
                     <tr
                       onClick={() => toggleStage(stage.name)}
-                      className="bg-slate-950/90 border-t border-b border-slate-800/90 hover:bg-slate-800/60 transition-colors cursor-pointer select-none group"
+                      className="bg-slate-950/80 border-t border-b border-slate-800 hover:bg-slate-800/40 transition-colors cursor-pointer select-none"
                     >
                       <td
                         colSpan={5 - (hideStageCol ? 1 : 0) - (hideRatioCol ? 1 : 0)}
                         className="py-2.5 px-4"
                       >
                         <div className="flex items-center justify-between gap-3">
-                          <div className="flex items-center gap-2.5">
-                            <span className="p-0.5 rounded text-sky-400 group-hover:text-sky-300 transition-colors">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sky-400">
                               {isCollapsed ? (
                                 <ChevronRight className="h-4 w-4" />
                               ) : (
                                 <ChevronDown className="h-4 w-4" />
                               )}
                             </span>
-                            <span className="font-bold text-slate-100 text-xs tracking-wide">
-                              {stage.name} (Day {stage.startDay} ~ Day {stage.endDay})
+                            <span className="font-semibold text-slate-100">
+                              {stage.name} (Day {stage.startDay}–{stage.endDay})
                             </span>
                             <span className="text-[11px] text-slate-400 hidden sm:inline">
                               · {stage.desc}
                             </span>
                           </div>
 
-                          <div className="flex items-center gap-3">
-                            <span className="font-mono text-[11px] text-slate-400">
-                              {stageCompleted} / {stageDays.length} 天完成 ({stagePct}%)
-                            </span>
-                          </div>
+                          <span className="font-mono text-[11px] text-slate-400 tabular-nums shrink-0">
+                            {stageCompleted} / {stageDays.length} ({stagePct}%)
+                          </span>
                         </div>
                       </td>
                     </tr>
 
-                    {/* Stage Days Rows (Hidden if Collapsed) */}
                     {!isCollapsed &&
                       stageDays.map(item => {
                         const isChecked = !!checkedDays[item.day];
@@ -532,48 +502,41 @@ export const ScheduleView: React.FC = () => {
                           <tr
                             key={item.day}
                             onClick={() => toggleDay(item.day)}
-                            className={`border-b border-slate-800/50 transition-colors cursor-pointer ${
+                            className={`border-b border-slate-800/60 transition-colors cursor-pointer ${
                               isTodayRecommended
-                                ? 'bg-sky-950/20 text-slate-100 ring-1 ring-inset ring-sky-500/30'
+                                ? 'bg-sky-500/10 text-slate-100'
                                 : isChecked
-                                ? 'bg-emerald-950/20 text-slate-200'
-                                : 'hover:bg-slate-800/40 text-slate-300'
+                                ? 'bg-emerald-500/5 text-slate-400'
+                                : 'hover:bg-slate-800/30 text-slate-200'
                             }`}
                           >
-                            {/* Day */}
-                            <td className="py-3 px-4 font-mono font-bold text-sky-400 flex items-center gap-1.5">
+                            <td className="py-3 px-4 font-mono font-semibold text-sky-400 whitespace-nowrap">
                               <span>Day {item.day}</span>
                               {isTodayRecommended && (
-                                <span className="inline-flex items-center text-[10px] px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 font-sans font-semibold">
+                                <span className="ml-1.5 inline-flex items-center text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-400 font-sans font-semibold">
                                   今日
                                 </span>
                               )}
                             </td>
 
-                            {/* 階段 (Optional Column) */}
                             {!hideStageCol && (
-                              <td className="py-3 px-4 font-medium transition-all">
-                                <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[11px]">
-                                  {item.stage}
-                                </span>
+                              <td className="py-3 px-4 text-slate-400 whitespace-nowrap">
+                                {item.stage}
                               </td>
                             )}
 
-                            {/* 核心複習重點 */}
-                            <td className="py-3 px-4 font-medium leading-relaxed">
+                            <td className="py-3 px-4 leading-relaxed">
                               <span className={isChecked ? 'line-through opacity-70' : ''}>
                                 {item.focus}
                               </span>
                             </td>
 
-                            {/* 理論 : 實作 (Optional Column) */}
                             {!hideRatioCol && (
-                              <td className="py-3 px-4 font-mono text-slate-400 transition-all">
+                              <td className="py-3 px-4 font-mono text-slate-400 whitespace-nowrap">
                                 {item.ratio}
                               </td>
                             )}
 
-                            {/* 完成 Checkbox */}
                             <td className="py-3 px-4 text-center">
                               <input
                                 type="checkbox"

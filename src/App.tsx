@@ -21,6 +21,8 @@ export default function App() {
   const [searchKeyword, setSearchKeyword] = useState<string>('');
   const [examStrategy, setExamStrategy] = useState<ExamConfig['strategy']>('weighted');
   const [examModule, setExamModule] = useState<number | undefined>(undefined);
+  const [examKeyword, setExamKeyword] = useState<string | undefined>(undefined);
+  const [examLaunchNonce, setExamLaunchNonce] = useState<number>(0);
 
   // Sync wrongbook from LocalStorage
   const refreshWrongbook = useCallback(() => {
@@ -33,38 +35,50 @@ export default function App() {
 
   const unresolvedCount = getUnresolvedWrongQuizList(CCNA_FULL_QUIZ).length;
 
+  const handleSelectTab = (tab: ActiveTab) => {
+    setSearchKeyword('');
+    setActiveTab(tab);
+  };
+
   const handleGoToTabWithKeyword = (tab: ActiveTab, keyword: string) => {
     setSearchKeyword(keyword);
     setActiveTab(tab);
   };
 
-  const handleStartExamFromStrategy = (strategy: 'weakness' | 'module', moduleId?: number) => {
+  const handleStartExamFromStrategy = (
+    strategy: 'weakness' | 'module' | 'keyword',
+    moduleId?: number,
+    keyword?: string
+  ) => {
     setExamStrategy(strategy);
     setExamModule(moduleId);
+    setExamKeyword(keyword);
+    setExamLaunchNonce(n => n + 1);
     setActiveTab('exam');
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-sky-500/30 selection:text-sky-200">
-      {/* Top Bar Navigation */}
+    <div className="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-sky-500/25 selection:text-sky-200 flex flex-col">
+      {/* Top Navigation */}
       <Navbar
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={handleSelectTab}
         unresolvedCount={unresolvedCount}
       />
 
-      {/* Main Container */}
-      <main className="mx-auto max-w-7xl px-3 sm:px-6 py-5 sm:py-8">
+      {/* Main Content */}
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 py-6 sm:py-8">
         {activeTab === 'exam' && (
           <ExamSimulator
-            key={`${examStrategy}-${examModule}`}
+            key={`${examStrategy}-${examModule ?? 'none'}-${examKeyword ?? 'none'}-${examLaunchNonce}`}
             allQuestions={CCNA_FULL_QUIZ}
             wrongbook={wrongbook}
             onUpdateWrongbook={refreshWrongbook}
-            onGoToWrongbook={() => setActiveTab('wrongbook')}
-            onGoToRadar={() => setActiveTab('radar')}
+            onGoToWrongbook={() => handleSelectTab('wrongbook')}
+            onGoToRadar={() => handleSelectTab('radar')}
             initialStrategy={examStrategy}
             initialModule={examModule}
+            initialKeyword={examKeyword}
           />
         )}
 
@@ -80,13 +94,13 @@ export default function App() {
           <WrongBookView
             wrongbook={wrongbook}
             onUpdateWrongbook={refreshWrongbook}
-            onStartRequiz={() => setActiveTab('exam')}
+            onStartRequiz={() => handleStartExamFromStrategy('weakness')}
           />
         )}
 
         {activeTab === 'schedule' && <ScheduleView />}
 
-        {activeTab === 'takeaways' && <TakeawaysView />}
+        {activeTab === 'takeaways' && <TakeawaysView initialKeyword={searchKeyword} />}
 
         {activeTab === 'tables' && <CompareTableView initialKeyword={searchKeyword} />}
 
@@ -98,6 +112,7 @@ export default function App() {
 
         {activeTab === 'radar' && (
           <WeaknessRadarView
+            allQuestions={CCNA_FULL_QUIZ}
             wrongbook={wrongbook}
             onGoToTab={handleGoToTabWithKeyword}
             onStartExamWithStrategy={handleStartExamFromStrategy}
@@ -107,16 +122,16 @@ export default function App() {
         {activeTab === 'final' && <ExamGuideView />}
       </main>
 
-      {/* Minimal Footer */}
-      <footer className="mt-16 border-t border-slate-900 bg-slate-950 py-6 text-center text-xs text-slate-500">
-        <div className="mx-auto max-w-7xl px-4 flex flex-col sm:flex-row items-center justify-between gap-2.5">
+      {/* Quiet Footer */}
+      <footer className="mt-12 border-t border-slate-800/80 bg-slate-950 py-5 text-xs text-slate-500">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-slate-400">CCNA 200-301 考前衝刺儀表板</span>
-            <span>·</span>
-            <span>離線互動版</span>
+            <span className="font-mono font-medium text-slate-400">CCNA 200-301</span>
+            <span aria-hidden="true">·</span>
+            <span>考前衝刺工作台</span>
           </div>
-          <div>
-            <span>配速表 · 翻卡記憶 · 對照表 · IOS指令 · 陷阱避坑 · 模擬測驗 · 隨機抽題考</span>
+          <div className="text-slate-500">
+            本地瀏覽器離線儲存錯題與進度
           </div>
         </div>
       </footer>
